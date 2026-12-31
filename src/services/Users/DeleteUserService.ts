@@ -20,7 +20,7 @@ class DeleteUserService {
       throw new Error("Senha está incorreto");
     }
 
-    await userRepository.delete({ name });
+    await userRepository.delete(user.id);
 
     return { success: true, message: "Usuário deletado com sucesso" };
   }
