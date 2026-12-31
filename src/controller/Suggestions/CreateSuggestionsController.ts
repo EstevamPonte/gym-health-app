@@ -14,9 +14,9 @@ class CreateSuggestionsController {
       throw new Error("Por favor, insira um comentário")
     }
 
-    const exercise = await createSuggestionsService.execute({subject, comments, sugestionType});
+    const suggestion = await createSuggestionsService.execute({subject, comments, sugestionType});
 
-    return response.json(exercise)
+    return response.json(suggestion)
   }
 }
 

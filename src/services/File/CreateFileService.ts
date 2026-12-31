@@ -1,29 +1,21 @@
-import { getCustomRepository } from "typeorm";
-import { FileRepositories } from "../../repositories/FileRepositories";
-import { UserRepositories } from "../../repositories/UserRepositories";
-import { instanceToPlain } from 'class-transformer';
+import { instanceToPlain } from "class-transformer";
+import { fileRepository } from "../../repositories/FileRepository";
+import { userRepository } from "../../repositories/UserRepository";
 
-interface IFileRequest {
-    name: string,
-    userId: string
+interface ICreateFileRequest {
+  name: string;
+  userId: string;
 }
 
 class CreateFileService {
-    async execute({name, userId}: IFileRequest) {
-        const fileRepositorie = getCustomRepository(FileRepositories);
-        const userRepositories = getCustomRepository(UserRepositories);
-        
-        const user = await userRepositories.findOne(userId);
+  async execute({ name, userId }: ICreateFileRequest) {
+    const user = await userRepository.findOne({ where: { id: userId } });
 
-        const file = fileRepositorie.create({
-            name: name,
-            userReference: user
-        });
+    const file = fileRepository.create({ name, userReference: user });
+    await fileRepository.save(file);
 
-        await fileRepositorie.save(file);
-
-        return instanceToPlain(file)
-    };
+    return instanceToPlain(file);
+  }
 }
 
-export {CreateFileService}
+export { CreateFileService };

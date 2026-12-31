@@ -1,50 +1,39 @@
-import { SessionRepositories } from "../../repositories/SessionRepositories";
-import { hash } from "bcryptjs";
 import { instanceToPlain } from "class-transformer";
-import { User } from "../../entities/User";
-import { UserRepositories } from "../../repositories/UserRepositories";
-import { getCustomRepository } from "typeorm";
+import { getSessionExpirationDate } from "../../config/auth";
+import { sessionRepository } from "../../repositories/SessionRepository";
+import { userRepository } from "../../repositories/UserRepository";
 
-interface ISession {
+interface ISessionRequest {
   token: string;
-  user_id: string;
+  userId: string;
 }
 
-const EXPIRATIONS_IN_MILLISECONDS = 60 * 60 * 24 * 30 * 1000; // 30 Days
-
 class CreateSessionService {
-  async execute({ token, user_id }: ISession) {
-    const sessionRepositories = getCustomRepository(SessionRepositories);
-    const userRepositories = getCustomRepository(UserRepositories);
-
-    const sessionAlreadyExists = await sessionRepositories.findOne({
-      token,
+  async execute({ token, userId }: ISessionRequest) {
+    const existingSession = await sessionRepository.findOne({
+      where: { token },
     });
 
-    if (sessionAlreadyExists) {
+    if (existingSession) {
       throw new Error("Já existe uma session com esse usuário");
     }
 
-    const user = await userRepositories.findOne({
-      id: user_id,
-    });
+    const user = await userRepository.findOne({ where: { id: userId } });
 
     if (!user) {
       throw new Error("Usuário não existe");
     }
 
-    const expiresAt = new Date(Date.now() + EXPIRATIONS_IN_MILLISECONDS);
-
-    const session = sessionRepositories.create({
-      token: token,
+    const session = sessionRepository.create({
+      token,
       userReference: user,
-      expires_at: expiresAt,
+      expires_at: getSessionExpirationDate(),
     });
 
-    const sessionCreated = await sessionRepositories.save(session);
+    await sessionRepository.save(session);
 
-    return instanceToPlain(sessionCreated);
+    return instanceToPlain(session);
   }
 }
 
-export { CreateSessionService, EXPIRATIONS_IN_MILLISECONDS };
+export { CreateSessionService };

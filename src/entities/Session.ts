@@ -19,7 +19,7 @@ class Session {
   token: string;
 
   @Column()
-  user_reference: number;
+  user_reference: string;
 
   @JoinColumn({ name: "user_reference" })
   @ManyToOne(() => User, {

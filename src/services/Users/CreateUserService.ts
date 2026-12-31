@@ -1,8 +1,9 @@
-import { getCustomRepository } from "typeorm";
-import { UserRepositories } from "../../repositories/UserRepositories";
 import { hash } from "bcryptjs";
 import { instanceToPlain } from "class-transformer";
 import { z } from "zod";
+import { userRepository } from "../../repositories/UserRepository";
+
+const PASSWORD_SALT_ROUNDS = 8;
 
 const userSchema = z.object({
   name: z.string().min(2).max(100),
@@ -13,46 +14,39 @@ const userSchema = z.object({
   email: z.email("Email invalido"),
 });
 
-interface IUserRequest {
-  name: string;
-  password: string;
-  email: string;
-}
+type UserRequest = z.infer<typeof userSchema>;
 
 class CreateUserService {
-  async execute({ name, password, email }: IUserRequest) {
-    const usersRepository = getCustomRepository(UserRepositories);
+  async execute({ name, password, email }: UserRequest) {
+    validateUser({ name, password, email });
 
-    const result = userSchema.safeParse({ name, password, email });
+    const existingUser = await userRepository.findOne({ where: { email } });
 
-    if (!password) {
-      throw new Error("Senha precisa ser informada");
-    }
-
-    if (!result.success) {
-      const formattedErrors = z.flattenError(result.error);
-      throw new Error(JSON.stringify(formattedErrors));
-    }
-
-    const userAlreadyExists = await usersRepository.findOne({
-      email,
-    });
-
-    if (userAlreadyExists) {
+    if (existingUser) {
       throw new Error("Já existe um usuário com esse nome");
     }
 
-    const passwordHash = await hash(password, 8);
-
-    const user = usersRepository.create({
+    const user = userRepository.create({
       name,
-      password: passwordHash,
       email,
+      password: await hash(password, PASSWORD_SALT_ROUNDS),
     });
 
-    await usersRepository.save(user);
+    await userRepository.save(user);
 
     return instanceToPlain(user);
+  }
+}
+
+function validateUser(user: UserRequest) {
+  if (!user.password) {
+    throw new Error("Senha precisa ser informada");
+  }
+
+  const result = userSchema.safeParse(user);
+
+  if (!result.success) {
+    throw new Error(JSON.stringify(z.flattenError(result.error)));
   }
 }
 

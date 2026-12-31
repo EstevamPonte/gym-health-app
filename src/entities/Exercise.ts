@@ -13,7 +13,7 @@ class Exercise {
     @Column()
     repetition: string
     
-    @Column()
+    @Column("float")
     weight: number
     
     @Column()

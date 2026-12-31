@@ -1,37 +1,33 @@
-import { getCustomRepository } from 'typeorm';
-import { UserRepositories } from '../../repositories/UserRepositories';
-import { compare } from 'bcryptjs';
-import { sign } from 'jsonwebtoken';
-import { instanceToPlain } from 'class-transformer';
+import { compare } from "bcryptjs";
+import { userRepository } from "../../repositories/UserRepository";
 
-interface IDeleteUser {
-  name: string,
-  password: string
+interface IDeleteUserRequest {
+  userId: string;
+  password: string;
 }
 
 class DeleteUserService {
-  async execute({name, password}: IDeleteUser) {
-    const userRepositories = getCustomRepository(UserRepositories)
-
-    const user = await userRepositories.findOne({
-      name,
-    }, {relations: ["codeReference"]})
-    if(!user) {
-      throw new Error("Email/Senha está incorreto")
+  async execute({ userId, password }: IDeleteUserRequest) {
+    if (!password) {
+      throw new Error("Senha precisa ser informada");
     }
 
-    const passwordMatch = await compare(password, user.password)
+    const user = await userRepository.findOne({ where: { id: userId } });
 
-    if(!passwordMatch) {
-      throw new Error('Senha está incorreto')
+    if (!user) {
+      throw new Error("Usuário não existe");
     }
 
-    await userRepositories.delete({
-        name
-    })
+    const passwordMatches = await compare(password, user.password);
 
-    return {success: true, message: "Usuário deletado com sucesso"}
+    if (!passwordMatches) {
+      throw new Error("Senha está incorreto");
+    }
+
+    await userRepository.delete(user.id);
+
+    return { success: true, message: "Usuário deletado com sucesso" };
   }
 }
 
-export {DeleteUserService}
+export { DeleteUserService };

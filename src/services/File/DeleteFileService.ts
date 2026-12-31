@@ -1,19 +1,17 @@
-import { getCustomRepository } from "typeorm";
-import { FileRepositories } from "../../repositories/FileRepositories";
+import { fileRepository } from "../../repositories/FileRepository";
 
 class DeleteFileService {
-    async execute(fileId: string) {
-        const fileRepositorie = getCustomRepository(FileRepositories);
-        const fileExists = await fileRepositorie.findOne(fileId);
-        
-        if (!fileExists) {
-            throw new Error('A ficha não existe')
-        }
-        
-        await fileRepositorie.delete(fileId);
+  async execute(fileId: string) {
+    const file = await fileRepository.findOne({ where: { id: fileId } });
 
-        return {deletedID: fileId}
-    };
+    if (!file) {
+      throw new Error("A ficha não existe");
+    }
+
+    await fileRepository.delete(fileId);
+
+    return { deletedID: fileId };
+  }
 }
 
-export {DeleteFileService}
+export { DeleteFileService };

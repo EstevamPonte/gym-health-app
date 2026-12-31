@@ -1,62 +1,39 @@
 import { Request, Response, NextFunction } from "express";
 import { verify } from "jsonwebtoken";
-import { getCookie } from "../services/Users/AuthenticateUserService";
-import { SessionRepositories } from "../repositories/SessionRepositories";
-import { getCustomRepository } from "typeorm";
-import { EXPIRATIONS_IN_MILLISECONDS } from "../services/Session/CreateSessionService";
-
-interface IPayload {
-  sub: string;
-}
+import { JWT_SECRET, getSessionExpirationDate } from "../config/auth";
+import { sessionRepository } from "../repositories/SessionRepository";
+import { getSessionToken } from "../services/Session/sessionCookie";
 
 async function ensureAuthenticate(
   request: Request,
   response: Response,
   next: NextFunction,
 ) {
-  if (!request.headers.cookie) {
+  const token = getSessionToken(request);
+
+  if (!token) {
     return response.status(401).end();
   }
 
-  const sessionRepositories = getCustomRepository(SessionRepositories);
+  const session = await sessionRepository.findOne({ where: { token } });
+  const isSessionActive = session && session.expires_at >= new Date();
 
-  const cookie = getCookie(request.headers.cookie);
-  const token = cookie.session_id;
-
-  const sessionAlreadyExists = await sessionRepositories.findOne({
-    token,
-  });
-
-  if (!sessionAlreadyExists) {
+  if (!isSessionActive) {
     return response.status(401).end();
-  } else {
-    // update expires_at to extend the session
-
-    if (sessionAlreadyExists.expires_at < new Date()) {
-      return response.status(401).end();
-    }
-
-    sessionAlreadyExists.expires_at = new Date(
-      Date.now() + EXPIRATIONS_IN_MILLISECONDS,
-    );
-
-    await sessionRepositories.save(sessionAlreadyExists);
   }
-
-  console.log("Token from cookie 2:", sessionAlreadyExists);
 
   try {
-    const { sub } = verify(
-      token,
-      "51dfd5bda8356ced09e100a297586a3d",
-    ) as IPayload;
+    const { sub } = verify(token, JWT_SECRET);
 
-    request.user_id = sub;
-
-    return next();
-  } catch (error) {
+    request.user_id = String(sub);
+  } catch {
     return response.status(401).end();
   }
+
+  session.expires_at = getSessionExpirationDate();
+  await sessionRepository.save(session);
+
+  return next();
 }
 
 export { ensureAuthenticate };

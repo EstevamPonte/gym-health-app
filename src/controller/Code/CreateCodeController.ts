@@ -3,9 +3,9 @@ import { CreateCodeService } from "../../services/Code/CreateCodeService";
 
 class CreateCodeController {
   async handle(request: Request, response: Response) {
-    const cretaeCodeService = new CreateCodeService();
+    const createCodeService = new CreateCodeService();
 
-    const user = await cretaeCodeService.execute(request.user_id);
+    const user = await createCodeService.execute(request.user_id);
 
     return response.json(user)
   }

@@ -1,27 +1,19 @@
 import { Request, Response } from "express";
-import { getConnection } from "typeorm/index";
+import { AppDataSource } from "../../database/data-source";
 
 class DropSchemaController {
   async handle(request: Request, response: Response) {
-    const connection = getConnection();
-    const queryRunner = connection.createQueryRunner();
-
     try {
-      await queryRunner.connect();
-
-      await queryRunner.query(
-        `DROP SCHEMA public CASCADE; CREATE SCHEMA public;`,
+      await AppDataSource.query(
+        "DROP SCHEMA public CASCADE; CREATE SCHEMA public;",
       );
+      await AppDataSource.query("GRANT ALL ON SCHEMA public TO public;");
+      await AppDataSource.runMigrations();
 
-      await queryRunner.query(`GRANT ALL ON SCHEMA public TO public;`);
-
-      await connection.runMigrations();
       return response.json({ message: "Migrations executed successfully" });
     } catch (error) {
       console.error(error);
       throw new Error("Não existe um usuário com esse código");
-    } finally {
-      await queryRunner.release();
     }
   }
 }

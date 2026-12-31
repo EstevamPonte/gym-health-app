@@ -3,9 +3,9 @@ import { ListSuggestionsServices } from "../../services/Suggestions/ListSuggesti
 
 class ListSuggestionsController {
   async handle(request: Request, response: Response) {
-    const listSiggestionsService = new ListSuggestionsServices();
+    const listSuggestionsService = new ListSuggestionsServices();
 
-    const suggestions = await listSiggestionsService.execute();
+    const suggestions = await listSuggestionsService.execute();
 
     return response.json(suggestions)
   }

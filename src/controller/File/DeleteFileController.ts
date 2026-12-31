@@ -3,13 +3,13 @@ import { DeleteFileService } from "../../services/File/DeleteFileService";
 
 class DeleteFileController {
   async handle(request: Request, response: Response) {
+    const fileId = String(request.params.fileID);
+
     const deleteFileService = new DeleteFileService();
-    const {fileID} = request.params
+    const deletedFile = await deleteFileService.execute(fileId);
 
-    const file = await deleteFileService.execute(fileID);
-
-    return response.json(file)
+    return response.json(deletedFile);
   }
 }
 
-export {DeleteFileController}
+export { DeleteFileController };

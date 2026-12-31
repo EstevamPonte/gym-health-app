@@ -3,13 +3,14 @@ import { DeleteExerciseService } from "../../services/Exercise/DeleteExerciseSer
 
 class DeleteExerciseController {
   async handle(request: Request, response: Response) {
+    // O parâmetro da rota se chama fileId, mas contém o id do exercício.
+    const exerciseId = String(request.params.fileId);
+
     const deleteExerciseService = new DeleteExerciseService();
-    const {fileId} = request.params
+    const deletedExercise = await deleteExerciseService.execute(exerciseId);
 
-    const exercises = await deleteExerciseService.execute(fileId);
-
-    return response.json(exercises)
+    return response.json(deletedExercise);
   }
 }
 
-export {DeleteExerciseController}
+export { DeleteExerciseController };
