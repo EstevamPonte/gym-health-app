@@ -9,21 +9,42 @@ const HOMONYMOUS_USER = {
 
 let cookie: string;
 
+function deleteLoggedUser(body: { password?: string }) {
+  return coordinator.sendRequest("/deleteuser", {
+    method: "DELETE",
+    cookie,
+    body,
+  });
+}
+
 beforeAll(async () => {
   await coordinator.dropAndCreateSchema();
-  ({ cookie } = await coordinator.createLoggedUser());
+
+  // Criado primeiro para garantir que a busca não é feita pelo nome.
   await coordinator.sendRequest("/user", {
     method: "POST",
     body: HOMONYMOUS_USER,
   });
+  ({ cookie } = await coordinator.createLoggedUser());
 });
 
 describe("User DELETE", () => {
-  test("deletes the user and their session", async () => {
-    const deleteResponse = await coordinator.sendRequest(
-      "/deleteuser?username=estevam&password=123456",
-      { method: "DELETE", cookie },
-    );
+  test.each([
+    ["no password", {}, "Senha precisa ser informada"],
+    [
+      "the password of another user",
+      { password: HOMONYMOUS_USER.password },
+      "Senha está incorreto",
+    ],
+  ])("rejects %s", async (_description, body, expectedError) => {
+    const response = await deleteLoggedUser(body);
+
+    expect(response.status).toBe(400);
+    expect((await response.json()).error).toBe(expectedError);
+  });
+
+  test("deletes the logged user and their session", async () => {
+    const deleteResponse = await deleteLoggedUser({ password: "123456" });
 
     expect(deleteResponse.status).toBe(200);
 

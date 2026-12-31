@@ -2,16 +2,20 @@ import { compare } from "bcryptjs";
 import { userRepository } from "../../repositories/UserRepository";
 
 interface IDeleteUserRequest {
-  name: string;
+  userId: string;
   password: string;
 }
 
 class DeleteUserService {
-  async execute({ name, password }: IDeleteUserRequest) {
-    const user = await userRepository.findOne({ where: { name } });
+  async execute({ userId, password }: IDeleteUserRequest) {
+    if (!password) {
+      throw new Error("Senha precisa ser informada");
+    }
+
+    const user = await userRepository.findOne({ where: { id: userId } });
 
     if (!user) {
-      throw new Error("Email/Senha está incorreto");
+      throw new Error("Usuário não existe");
     }
 
     const passwordMatches = await compare(password, user.password);
