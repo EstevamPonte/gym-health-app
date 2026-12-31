@@ -47,4 +47,4 @@ class CreateSessionService {
   }
 }
 
-export { CreateSessionService };
+export { CreateSessionService, EXPIRATIONS_IN_MILLISECONDS };
