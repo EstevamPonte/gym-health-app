@@ -1,4 +1,4 @@
-import e, { Request, Response, Router } from "express";
+import { Router } from "express";
 import { ensureAuthenticate } from "./middlewares/ensureAuthenticate";
 import { ensureDevelopmentEnv } from "./middlewares/ensureDevelopmentEnv";
 import { CreateUserController } from "./controller/Users/CreateUserController";
@@ -21,7 +21,7 @@ import { DropSchemaController } from "./controller/Migration/DropSchemaControlle
 const router = Router();
 
 const createUserController = new CreateUserController();
-const acauthenticateUserController = new AuthenticateUserController();
+const authenticateUserController = new AuthenticateUserController();
 const deleteUserController = new DeleteUserController();
 const logoutUser = new LogoutUser();
 
@@ -44,7 +44,7 @@ const dropSchemaController = new DropSchemaController();
 
 router.post("/user", createUserController.handle);
 router.delete("/deleteuser", ensureAuthenticate, deleteUserController.handle);
-router.post("/login", acauthenticateUserController.handle);
+router.post("/login", authenticateUserController.handle);
 router.delete("/logout", ensureAuthenticate, logoutUser.handle);
 
 router.get("/createCode", ensureAuthenticate, createCodeController.handle);
