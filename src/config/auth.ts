@@ -1,4 +1,6 @@
-const JWT_SECRET = "51dfd5bda8356ced09e100a297586a3d";
+import { getRequiredVariable } from "./environment";
+
+const JWT_SECRET = getRequiredVariable("JWT_SECRET");
 
 const THIRTY_DAYS_IN_SECONDS = 60 * 60 * 24 * 30;
 const SESSION_DURATION_IN_SECONDS = THIRTY_DAYS_IN_SECONDS;

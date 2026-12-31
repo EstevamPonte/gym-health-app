@@ -31,6 +31,10 @@ Erros lançados em qualquer camada chegam ao tratador em `server.ts`, que respon
 
 O login gera um JWT, salvo na tabela `session` e enviado no cookie `session_id`. O middleware `ensureAuthenticate` valida a sessão, renova sua validade e preenche `request.user_id`. Identifique o usuário sempre por `request.user_id`, nunca por dados enviados na requisição.
 
+### Variáveis de ambiente
+
+Leia as obrigatórias com `getRequiredVariable`, de `src/config/environment.ts`, que impede o servidor de iniciar se faltar alguma. Nunca escreva segredos no código.
+
 ## Cuidados com o TypeORM
 
 - Toda entidade nova precisa entrar na lista `entities` de `src/database/data-source.ts`.
