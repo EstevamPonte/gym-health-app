@@ -7,7 +7,7 @@ class Code {
     readonly id: string
 
     @Column()
-    codeNumber: Number
+    codeNumber: number
 
     @CreateDateColumn()
     created_at: Date

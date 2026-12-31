@@ -1,27 +1,24 @@
-import { getCustomRepository } from "typeorm";
-import { SuggestionsRepositories } from "../../repositories/SuggestionsRepositories";
-import { instanceToPlain } from 'class-transformer';
+import { instanceToPlain } from "class-transformer";
+import { suggestionsRepository } from "../../repositories/SuggestionsRepository";
 
-interface IFileRequest {
-   subject: string
-    comments: string
-    sugestionType: string
+interface ICreateSuggestionRequest {
+  subject: string;
+  comments: string;
+  sugestionType: string;
 }
 
 class CreateSuggestions {
-    async execute({subject, comments, sugestionType}: IFileRequest) {
-        const suggestionsRepositories = getCustomRepository(SuggestionsRepositories);
+  async execute({ subject, comments, sugestionType }: ICreateSuggestionRequest) {
+    const suggestion = suggestionsRepository.create({
+      subject,
+      comments,
+      sugestionType,
+    });
 
-        const file = suggestionsRepositories.create({
-            subject: subject,
-            comments: comments,
-            sugestionType: sugestionType
-        });
+    await suggestionsRepository.save(suggestion);
 
-        await suggestionsRepositories.save(file);
-
-        return instanceToPlain(file)
-    };
+    return instanceToPlain(suggestion);
+  }
 }
 
-export {CreateSuggestions}
+export { CreateSuggestions };

@@ -1,43 +1,31 @@
-import { getCustomRepository } from "typeorm";
-import { CodeRepositories } from "../../repositories/CodeRepositories";
-import { UserRepositories } from "../../repositories/UserRepositories";
-import { instanceToPlain } from 'class-transformer';
-import { Random } from "random-js"
+import { instanceToPlain } from "class-transformer";
+import { Random } from "random-js";
+import { codeRepository } from "../../repositories/CodeRepository";
+import { userRepository } from "../../repositories/UserRepository";
+
+const MIN_CODE_NUMBER = 9999999;
+const MAX_CODE_NUMBER = 99999999;
 
 class CreateCodeService {
-  async execute(user_id: string) {
-    const codeRepository = getCustomRepository(CodeRepositories);
+  async execute(userId: string) {
+    const user = await userRepository.findOne({
+      where: { id: userId },
+      relations: { codeReference: true },
+    });
 
-    const usersRepository = getCustomRepository(UserRepositories);
-    const user = await usersRepository.findOne(user_id, {relations: ["codeReference"]});
+    const code = user.codeReference ?? codeRepository.create();
+    code.codeNumber = generateCodeNumber();
+    await codeRepository.save(code);
 
-    if (!!user.code_reference) {
-      const random = new Random();
-      const value = random.integer(9999999, 99999999);
+    user.codeReference = code;
+    await userRepository.save(user);
 
-      const code = await codeRepository.findOne(user.code_reference);
-      code.codeNumber = value;
-      codeRepository.save(code);
-
-      user.codeReference.codeNumber = value;
-
-      return instanceToPlain(user)
-    } else {
-      const random = new Random();
-      const value = random.integer(9999999, 99999999);
-      
-      const code = codeRepository.create({codeNumber: value});
-      await codeRepository.save(code);
-      
-      user.codeReference = code;
-      usersRepository.save(user);
-
-      user.codeReference.codeNumber = value;
-      
-      return instanceToPlain(user)
-    }
-
+    return instanceToPlain(user);
   }
 }
 
-export {CreateCodeService}
+function generateCodeNumber() {
+  return new Random().integer(MIN_CODE_NUMBER, MAX_CODE_NUMBER);
+}
+
+export { CreateCodeService };

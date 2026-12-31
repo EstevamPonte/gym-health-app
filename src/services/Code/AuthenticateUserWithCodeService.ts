@@ -1,50 +1,31 @@
-import { getCustomRepository } from 'typeorm';
-import { UserRepositories } from '../../repositories/UserRepositories';
-import { CodeRepositories } from '../../repositories/CodeRepositories';
-import { sign } from 'jsonwebtoken';
-import { instanceToPlain } from 'class-transformer';
+import { instanceToPlain } from "class-transformer";
+import { sign } from "jsonwebtoken";
+import { JWT_SECRET } from "../../config/auth";
+import { userRepository } from "../../repositories/UserRepository";
 
-
+const INVALID_CODE_MESSAGE = "Não existe um usuário com esse código";
 
 class AuthenticateUserWithCodeService {
   async execute(codeNumber: number) {
-    const userRepositories = getCustomRepository(UserRepositories);
-    const codeRepositories = getCustomRepository(CodeRepositories);
-
-    const code = await codeRepositories.findOne({
-      where: {
-        codeNumber: codeNumber
-      }
-    })
-
-    const user = await userRepositories.findOne({
-      where: {
-        codeReference: code
-      },
-      relations: ["codeReference"]
-    })
-
-    if(!user) {
-      throw new Error("Não existe um usuário com esse código");
+    if (typeof codeNumber !== "number") {
+      throw new Error(INVALID_CODE_MESSAGE);
     }
 
-    const codeMatch = user.codeReference.codeNumber === codeNumber;
+    const user = await userRepository.findOne({
+      where: { codeReference: { codeNumber } },
+      relations: { codeReference: true },
+    });
 
-    if (!codeMatch) {
-      throw new Error("Não existe um usuário com esse código");
+    if (!user) {
+      throw new Error(INVALID_CODE_MESSAGE);
     }
- 
-    const token = sign({
-      name: user.name,
-      code: true
-    }, '51dfd5bda8356ced09e100a297586a3d', {
-      subject: String(user.id)
-    })
 
-    let userResponse = instanceToPlain(user);
+    const token = sign({ name: user.name, code: true }, JWT_SECRET, {
+      subject: user.id,
+    });
 
-    return {...userResponse, token, code: true}
+    return { ...instanceToPlain(user), token, code: true };
   }
 }
 
-export {AuthenticateUserWithCodeService}
+export { AuthenticateUserWithCodeService };

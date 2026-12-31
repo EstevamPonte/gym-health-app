@@ -1,17 +1,9 @@
-import { getCustomRepository } from "typeorm";
-import { FileRepositories } from "../../repositories/FileRepositories";
+import { fileRepository } from "../../repositories/FileRepository";
 
 class ListFileServices {
-    async execute(userId: string) {
-        const fileRepositorie = getCustomRepository(FileRepositories);
-        const files = await fileRepositorie.find({
-            where: {
-                user_reference: userId
-            }
-        })
-
-        return files
-    };
+  async execute(userId: string) {
+    return fileRepository.find({ where: { user_reference: userId } });
+  }
 }
 
-export {ListFileServices}
+export { ListFileServices };
