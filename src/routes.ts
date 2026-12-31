@@ -8,6 +8,7 @@ import { LogoutUser } from "./controller/Users/LogoutUser";
 import { CreateCodeController } from "./controller/Code/CreateCodeController";
 import { AuthenticateUserWithCodeController } from "./controller/Code/AuthenticateUserWithCodeController";
 import { CreateFileController } from "./controller/File/CreateFileController";
+import { ImportFilesController } from "./controller/File/ImportFilesController";
 import { ListFileController } from "./controller/File/ListFileController";
 import { DeleteFileController } from "./controller/File/DeleteFileController";
 import { CreateExerciseController } from "./controller/Exercise/CreateExerciseController";
@@ -30,6 +31,7 @@ const authenticateUserWithCodeController =
   new AuthenticateUserWithCodeController();
 
 const createFileController = new CreateFileController();
+const importFilesController = new ImportFilesController();
 const listFileController = new ListFileController();
 const deleteFileController = new DeleteFileController();
 
@@ -51,6 +53,7 @@ router.get("/createCode", ensureAuthenticate, createCodeController.handle);
 router.post("/loginWithCode", authenticateUserWithCodeController.handle);
 
 router.post("/createFile", ensureAuthenticate, createFileController.handle);
+router.post("/importFiles", ensureAuthenticate, importFilesController.handle);
 router.get("/listFile", ensureAuthenticate, listFileController.handle);
 router.delete(
   "/deleteFile/:fileID",
