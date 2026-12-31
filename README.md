@@ -8,6 +8,7 @@ Você precisa do Node (versão indicada no `.nvmrc`), do Yarn e do Docker aberto
 
 ```
 yarn install
+cp .env.example .env
 yarn dev
 ```
 
